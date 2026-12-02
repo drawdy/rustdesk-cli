@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 func resumeResponse(sc *SecureConn, response *pb.FileResponse) error {

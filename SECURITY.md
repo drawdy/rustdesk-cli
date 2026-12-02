@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Report vulnerabilities privately through GitHub's [security advisories page](https://github.com/4nkitd/rustdesk-cli/security/advisories) if private reporting is enabled. Do not put exploit details or credentials in public issues.
+Report vulnerabilities privately through GitHub's [security advisories page](https://github.com/drawdy/rustdesk-cli/security/advisories) if private reporting is enabled. Do not put exploit details or credentials in public issues.
 
 Include the affected version or commit, reproduction steps using synthetic credentials, and impact. Redact tokens, passwords, OTPs, config contents, and private session data from attachments. Response times and fix dates are not guaranteed.
 

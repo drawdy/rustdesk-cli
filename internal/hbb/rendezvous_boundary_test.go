@@ -7,7 +7,7 @@ import (
 	"time"
 	"unicode"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 // Rendezvous text arrives before any peer authenticates, and without a token

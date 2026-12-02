@@ -9,7 +9,7 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 // punch is the path Connect takes; --relay skips the NAT probe, which would

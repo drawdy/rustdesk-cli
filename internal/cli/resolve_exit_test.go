@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 )
 
 // README reserves exit 1 for runtime, auth and network failure and exit 2 for

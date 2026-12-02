@@ -16,8 +16,8 @@ import (
 
 	"google.golang.org/protobuf/proto"
 
-	"github.com/4nkitd/rustdesk-cli/internal/hbb"
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	"github.com/drawdy/rustdesk-cli/internal/hbb"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 func TestScreenshotOutputNoClobberAndOverwrite(t *testing.T) {

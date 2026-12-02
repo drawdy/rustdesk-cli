@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
-	"github.com/4nkitd/rustdesk-cli/internal/hbb"
+	"github.com/drawdy/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/hbb"
 )
 
 // A tag that selects a machine for every operational command must also be
