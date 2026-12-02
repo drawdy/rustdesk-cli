@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/4nkitd/rustdesk-cli/internal/hbb"
+	"github.com/drawdy/rustdesk-cli/internal/hbb"
 	"golang.org/x/term"
 )
 

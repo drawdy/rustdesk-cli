@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 )
 
 func TestParsePeerFile(t *testing.T) {

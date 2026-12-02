@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unicode"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 )
 
 const hostileCell = "\x1b]0;owned\x07evil\x1b[2J"

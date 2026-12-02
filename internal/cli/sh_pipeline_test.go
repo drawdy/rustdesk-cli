@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/4nkitd/rustdesk-cli/internal/hbb"
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	"github.com/drawdy/rustdesk-cli/internal/hbb"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 	"google.golang.org/protobuf/proto"
 )
 

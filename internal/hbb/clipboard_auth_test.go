@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 func clipboardAuthError(text string) *pb.Message {

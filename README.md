@@ -1,10 +1,10 @@
 # rdcli: headless RustDesk client CLI
 
 [![Go](https://img.shields.io/badge/Go-1.25-00ADD8?logo=go&logoColor=white)](https://go.dev)
-[![Release](https://img.shields.io/github/v/release/4nkitd/rustdesk-cli)](https://github.com/4nkitd/rustdesk-cli/releases)
+[![Release](https://img.shields.io/github/v/release/drawdy/rustdesk-cli)](https://github.com/drawdy/rustdesk-cli/releases)
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-[![CI](https://img.shields.io/github/actions/workflow/status/4nkitd/rustdesk-cli/release.yml?label=release%20builds)](https://github.com/4nkitd/rustdesk-cli/actions)
-[![Stars](https://img.shields.io/github/stars/4nkitd/rustdesk-cli?style=social)](https://github.com/4nkitd/rustdesk-cli)
+[![CI](https://img.shields.io/github/actions/workflow/status/drawdy/rustdesk-cli/release.yml?label=release%20builds)](https://github.com/drawdy/rustdesk-cli/actions)
+[![Stars](https://img.shields.io/github/stars/drawdy/rustdesk-cli?style=social)](https://github.com/drawdy/rustdesk-cli)
 
 A CLI that speaks the RustDesk wire protocol directly, without the official GUI or binary. Connect to RustDesk peers by ID, name, or tag for file transfers, TCP tunnels, and remote shells. Listing commands offer tables and JSON; shell and tunnel commands carry stream output. Availability depends on the peer's version, permissions, and server configuration.
 
@@ -27,17 +27,18 @@ rdcli -c home-pc tunnel -L 3389:localhost:3389
 
 ## Install
 
-### Homebrew
+### `go install`
 
 ```sh
-brew tap 4nkitd/tap
-brew install 4nkitd/tap/rustdesk-cli
+go install github.com/drawdy/rustdesk-cli/cmd/rdcli@latest
 ```
 
-### OR `go install`
+### Build from source
 
 ```sh
-go install github.com/4nkitd/rustdesk-cli/cmd/rdcli@latest
+git clone https://github.com/drawdy/rustdesk-cli.git
+cd rustdesk-cli
+go build ./cmd/rdcli
 ```
 
 ## Quick start
@@ -140,7 +141,7 @@ rdcli -c linux-box sh "uname -a"
 rdcli -c linux-box sh --command-timeout 30s "exit 7"
 ```
 
-One-shot execution waits for an explicit command-completion marker and returns the remote exit status. Output silence no longer ends a command. `--command-timeout` defaults to 5 minutes after opening the terminal; deprecated `--idle` is ignored. PTY output combines stdout and stderr. Disconnects, terminal errors, and unconfirmed completion return errors.
+One-shot execution waits for an explicit command-completion marker and returns the remote exit status. Output silence no longer ends a command. `--command-timeout` defaults to 5 minutes after opening the terminal; deprecated `--idle` is ignored. PTY output combines stdout and stderr. Disconnects, terminal errors, and unconfirmed completion return errors. Interactive sessions automatically restore local TTY attributes and VT terminal modes (cursor visibility, SGR styles, alternate screen, mouse tracking, bracketed paste, and tracked enhanced keyboard modes such as Win32 Input Mode and Kitty keyboard protocol) on normal exit, signals, or abnormal disconnect.
 
 There are no attach/detach flags. Persistent reattachment is blocked because upstream can create or remap a terminal instead of attaching only to the requested old session. See [compatibility notes](docs/COMPATIBILITY.md#terminal-reattachment).
 
@@ -323,7 +324,7 @@ The current source registers screenshot, clipboard, info, doctor, mkdir, rm, and
 
 Security changes reject invalid signed peer identities even with `--yes`, confine download paths, and keep authentication status output to metadata. `--yes` can explicitly allow a missing-identity plaintext connection; it cannot bypass a broken signed identity chain or permit sending an OTP over an unencrypted connection.
 
-The module is now `github.com/4nkitd/rustdesk-cli`, generated protobuf imports have been regenerated, and root-anchored ignore rules no longer hide `cmd/rdcli`. These source-install repairs ship in v0.2.0, which is also available through Homebrew.
+The module is now `github.com/drawdy/rustdesk-cli`, generated protobuf imports have been regenerated, and interactive `sh` sessions restore local TTY attributes and VT terminal modes on abnormal disconnect or shutdown signals.
 
 ### Verification status
 
@@ -350,4 +351,4 @@ AGPL-3.0 — this project ports wire-protocol details from the AGPL-licensed [Ru
 
 ---
 
-Like it? [Star the repo](https://github.com/4nkitd/rustdesk-cli) and tell me what you'd use it for. Issues, PRs, and wild feature requests are welcome.
+Like it? [Star the repo](https://github.com/drawdy/rustdesk-cli) and tell me what you'd use it for. Issues, PRs, and wild feature requests are welcome.

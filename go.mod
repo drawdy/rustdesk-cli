@@ -1,4 +1,4 @@
-module github.com/4nkitd/rustdesk-cli
+module github.com/drawdy/rustdesk-cli
 
 go 1.25.6
 

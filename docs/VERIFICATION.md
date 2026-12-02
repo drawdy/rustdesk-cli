@@ -122,7 +122,7 @@ Source inspection used RustDesk commit [`53996e3c404ea5083df0775057e4149e4910208
 | Peer OTP | Shared `--otp` / `RDC_OTP` handling reaches ordinary file/terminal/tunnel login and the default-session screenshot, clipboard and diagnostics paths. A supplied 6-8 ASCII-digit code is sent once only after a challenge on an authenticated encrypted connection. Missing input fails without prompting; no trusted-device persistence is added. |
 | Terminal attachment | Not implemented or advertised. Upstream may create/remap a missing service or terminal instead of failing an attach-only request. Safe attach-only semantics remain blocked. |
 
-The module is now `github.com/4nkitd/rustdesk-cli`. `go.mod` declares Go `1.25.6`; the inspected CI/release workflows select Go `1.27.3`. Record the actual build toolchain. Version injection uses `-X github.com/4nkitd/rustdesk-cli/internal/cli.version=<version>`, not the old `rdcli/internal/cli.version` path. Source registration and help declarations do not prove an older installed binary contains these changes.
+The module is now `github.com/drawdy/rustdesk-cli`. `go.mod` declares Go `1.25.6`; the inspected CI/release workflows select Go `1.27.3`. Record the actual build toolchain. Version injection uses `-X github.com/drawdy/rustdesk-cli/internal/cli.version=<version>`, not the old `rdcli/internal/cli.version` path. Source registration and help declarations do not prove an older installed binary contains these changes.
 
 Fill one matrix row per scenario and transport. Use the candidate's help output for command syntax.
 

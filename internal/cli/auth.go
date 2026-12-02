@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 
 	"github.com/spf13/cobra"
 )

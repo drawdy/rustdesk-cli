@@ -10,7 +10,7 @@ import (
 
 	"github.com/klauspost/compress/zstd"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 type TerminalSession struct {

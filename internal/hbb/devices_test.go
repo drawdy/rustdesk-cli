@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 func TestLocalSourceListSorted(t *testing.T) {

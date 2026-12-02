@@ -30,8 +30,8 @@ repository secrets are passed to the test workflow. Build smoke tests run only
 Each binary is built with `CGO_ENABLED=0` on a matching native GitHub-hosted runner.
 The build checks the runner OS and architecture, then runs the binary to verify
 its embedded tag version and help output.
-The linker sets `github.com/4nkitd/rustdesk-cli/internal/cli.version`, matching the
-module path `github.com/4nkitd/rustdesk-cli`.
+The linker sets `github.com/drawdy/rustdesk-cli/internal/cli.version`, matching the
+module path `github.com/drawdy/rustdesk-cli`.
 
 | Asset | Runner |
 | --- | --- |
@@ -70,7 +70,7 @@ approval, with a clean checkout of the reviewed commit on `main`.
 1. Commit the release changes, including both workflows and these instructions.
    Include the project license, third-party notices, and required dependency
    license texts. Confirm the module declaration and imports use
-   `github.com/4nkitd/rustdesk-cli`, matching the release linker path.
+   `github.com/drawdy/rustdesk-cli`, matching the release linker path.
    Confirm `git cat-file -e HEAD:cmd/rdcli/main.go` succeeds. Check
    `git status --short --untracked-files=all` and `git ls-files --others --ignored
    --exclude-standard cmd internal` for source missing from the commit. Bare

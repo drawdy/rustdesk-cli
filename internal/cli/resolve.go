@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 )
 
 var customPeerID = regexp.MustCompile(`^[A-Za-z][A-Za-z0-9_-]{5,15}$`)

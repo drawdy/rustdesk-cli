@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/4nkitd/rustdesk-cli/internal/config"
+	"github.com/drawdy/rustdesk-cli/internal/config"
 )
 
 // endlessBody streams forever so an unbounded reader would buffer until the

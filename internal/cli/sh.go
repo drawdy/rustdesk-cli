@@ -11,12 +11,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/4nkitd/rustdesk-cli/internal/hbb"
+	"github.com/drawdy/rustdesk-cli/internal/hbb"
 
 	"github.com/spf13/cobra"
 	"golang.org/x/term"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 const oneShotCommandTimeout = 5 * time.Minute

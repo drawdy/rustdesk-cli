@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/4nkitd/rustdesk-cli/internal/cli"
+	"github.com/drawdy/rustdesk-cli/internal/cli"
 )
 
 func TestShProcessExitStatus(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"io"
 	"net"
 
-	pb "github.com/4nkitd/rustdesk-cli/internal/hbb/proto"
+	pb "github.com/drawdy/rustdesk-cli/internal/hbb/proto"
 )
 
 // Tunnel runs a single port-forward session: it logs in to the peer as a
