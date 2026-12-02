@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased
+## v0.2.1
 
-Local `go vet` and the race-enabled test suite pass on macOS arm64 with Go 1.27.3, and the tree cross-compiles for linux/amd64, linux/arm64, darwin/amd64, darwin/arm64 and windows/amd64. No live-peer interoperability is claimed for these changes.
+Release builds and test gates run via GitHub Actions on Linux and macOS with Go 1.27.3 across amd64 and arm64. No live-peer interoperability is claimed for these changes beyond local testing.
 
 ### Fixed
 
