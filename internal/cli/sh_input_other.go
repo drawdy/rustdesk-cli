@@ -8,7 +8,12 @@ import (
 	"os"
 )
 
+const shInputCancellable = false
+
 func copyShInput(ctx context.Context, input *os.File, output io.Writer) error {
+	if input == nil {
+		return os.ErrInvalid
+	}
 	buf := make([]byte, 1024)
 	for {
 		if err := ctx.Err(); err != nil {
@@ -16,6 +21,9 @@ func copyShInput(ctx context.Context, input *os.File, output io.Writer) error {
 		}
 		n, err := input.Read(buf)
 		if n > 0 {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return ctxErr
+			}
 			written, werr := output.Write(buf[:n])
 			if werr != nil {
 				return werr

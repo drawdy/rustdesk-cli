@@ -141,3 +141,37 @@ func TestTerminalCompletionBoundsPreOpenOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTerminalCompletionMiscCloseMarksSessionClosed(t *testing.T) {
+	ts, peer := terminalCompletionPipe(t)
+	go func() {
+		_ = peer.Send(&pb.Message{Union: &pb.Message_Misc{Misc: &pb.Misc{Union: &pb.Misc_CloseReason{CloseReason: "peer offline"}}}})
+	}()
+	_, err := ts.Read(make([]byte, 1))
+	if err == nil || !strings.Contains(err.Error(), "peer offline") {
+		t.Fatalf("expected close reason error, got %v", err)
+	}
+	if _, err := ts.Write([]byte("hi")); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("Write after Misc_CloseReason = %v, want io.ErrClosedPipe", err)
+	}
+	if err := ts.Resize(24, 80); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("Resize after Misc_CloseReason = %v, want io.ErrClosedPipe", err)
+	}
+	if err := ts.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+	if _, err := peer.Recv(); !errors.Is(err, io.EOF) {
+		t.Fatalf("expected peer transport closed without CloseTerminal, got %v", err)
+	}
+}
+
+func TestTerminalCompletionWriteReturnsClosedPipeWhenClosed(t *testing.T) {
+	ts, peer := terminalCompletionPipe(t)
+	go func() { _, _ = peer.Recv() }()
+	if err := ts.Close(); err != nil {
+		t.Fatalf("Close failed: %v", err)
+	}
+	if _, err := ts.Write([]byte("hello")); !errors.Is(err, io.ErrClosedPipe) {
+		t.Fatalf("Write after Close = %v, want io.ErrClosedPipe", err)
+	}
+}

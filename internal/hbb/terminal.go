@@ -233,7 +233,9 @@ func (ts *TerminalSession) Read(p []byte) (int, error) {
 		if err != nil {
 			ts.mu.Lock()
 			ts.closed = true
-			ts.err = fmt.Errorf("terminal disconnected before close response: %w", err)
+			if ts.err == nil {
+				ts.err = fmt.Errorf("terminal disconnected before close response: %w", err)
+			}
 			if len(ts.buf) > 0 {
 				n := copy(p, ts.buf)
 				ts.buf = ts.buf[n:]
@@ -290,10 +292,24 @@ func (ts *TerminalSession) Read(p []byte) (int, error) {
 			if err := ts.conn.Send(&pb.Message{
 				Union: &pb.Message_TestDelay{TestDelay: td},
 			}); err != nil {
-				return 0, fmt.Errorf("terminal heartbeat: %w", err)
+				ts.mu.Lock()
+				ts.closed = true
+				if ts.err == nil {
+					ts.err = fmt.Errorf("terminal heartbeat: %w", err)
+				}
+				retErr := ts.err
+				ts.mu.Unlock()
+				return 0, retErr
 			}
 		} else if reason := msg.GetMisc().GetCloseReason(); reason != "" {
-			return 0, fmt.Errorf("peer closed: %s", ts.conn.PeerText(reason))
+			ts.mu.Lock()
+			ts.closed = true
+			if ts.err == nil {
+				ts.err = fmt.Errorf("peer closed: %s", ts.conn.PeerText(reason))
+			}
+			retErr := ts.err
+			ts.mu.Unlock()
+			return 0, retErr
 		}
 	}
 }
@@ -325,6 +341,12 @@ func (ts *TerminalSession) Write(p []byte) (int, error) {
 		},
 	}
 	if err := ts.conn.Send(msg); err != nil {
+		ts.mu.Lock()
+		closed := ts.closed
+		ts.mu.Unlock()
+		if closed {
+			return 0, io.ErrClosedPipe
+		}
 		return 0, err
 	}
 	return len(p), nil
@@ -355,7 +377,16 @@ func (ts *TerminalSession) Resize(rows, cols uint32) error {
 			},
 		},
 	}
-	return ts.conn.Send(msg)
+	if err := ts.conn.Send(msg); err != nil {
+		ts.mu.Lock()
+		closed := ts.closed
+		ts.mu.Unlock()
+		if closed {
+			return io.ErrClosedPipe
+		}
+		return err
+	}
+	return nil
 }
 
 // Close closes the terminal session and the underlying connection.

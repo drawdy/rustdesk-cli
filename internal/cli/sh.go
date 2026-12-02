@@ -2,8 +2,10 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/signal"
 	"strings"
@@ -51,9 +53,33 @@ func runSh(cmd *cobra.Command, args []string) error {
 	return runShInteractiveContext(cmd.Context(), opts)
 }
 
+type interactiveSession interface {
+	io.ReadWriteCloser
+	Resize(rows, cols uint32) error
+}
+
+type shWriteError struct {
+	err error
+}
+
+func (e shWriteError) Error() string { return e.err.Error() }
+func (e shWriteError) Unwrap() error { return e.err }
+
+type shSessionWriter struct {
+	w io.Writer
+}
+
+func (sw shSessionWriter) Write(p []byte) (int, error) {
+	n, err := sw.w.Write(p)
+	if err != nil {
+		return n, shWriteError{err: err}
+	}
+	return n, nil
+}
+
 func runShInteractiveContext(ctx context.Context, opts hbb.DialOpts) error {
 	stdoutFd := int(os.Stdout.Fd())
-	cols, rows, err := term.GetSize(stdoutFd)
+	cols, rows, err := defaultTerminalOps.getSize(stdoutFd)
 	if err != nil || cols <= 0 || rows <= 0 {
 		cols = 80
 		rows = 24
@@ -63,49 +89,77 @@ func runShInteractiveContext(ctx context.Context, opts hbb.DialOpts) error {
 	if err != nil {
 		return err
 	}
-	defer ts.Close()
-	stop := context.AfterFunc(ctx, func() { ts.Close() })
-	defer stop()
-	stdinFd := int(os.Stdin.Fd())
-	oldState, err := term.MakeRaw(stdinFd)
-	if err == nil {
-		defer term.Restore(stdinFd, oldState)
+	return runShInteractive(ctx, ts, os.Stdin, os.Stdout, defaultTerminalOps)
+}
+
+func runShInteractive(ctx context.Context, ts interactiveSession, stdin *os.File, stdout io.Writer, ops terminalOps) error {
+	sessionCtx, stopSignals := notifyInteractiveShutdown(ctx)
+	defer stopSignals()
+
+	stdoutFd := -1
+	if f, ok := stdout.(interface{ Fd() uintptr }); ok {
+		stdoutFd = int(f.Fd())
 	}
+
+	localTerm := prepareLocalTerminal(stdin, stdout, stdoutFd, ops)
+	defer localTerm.Restore()
+
+	loopCtx, cancelLoop := context.WithCancel(sessionCtx)
+	stopCloseOnCancel := context.AfterFunc(sessionCtx, func() { _ = ts.Close() })
+	defer stopCloseOnCancel()
 
 	sigCh := make(chan os.Signal, 1)
 	notifySigwinch(sigCh)
-	defer signal.Stop(sigCh)
-	done := make(chan struct{})
-	defer close(done)
 
+	resizeDone := make(chan struct{})
 	go func() {
+		defer close(resizeDone)
 		for {
 			select {
-			case <-done:
+			case <-loopCtx.Done():
 				return
 			case <-sigCh:
-				if c, r, err := term.GetSize(stdoutFd); err == nil && c > 0 && r > 0 {
-					_ = ts.Resize(uint32(r), uint32(c))
+				if stdoutFd >= 0 && ops.getSize != nil {
+					if c, r, gerr := ops.getSize(stdoutFd); gerr == nil && c > 0 && r > 0 {
+						_ = ts.Resize(uint32(r), uint32(c))
+					}
 				}
 			}
 		}
 	}()
 
-	inputErr := make(chan error, 1)
-	inputCtx, cancelInput := context.WithCancel(ctx)
-	defer cancelInput()
+	inputErrCh := make(chan error, 1)
+	inputDone := make(chan struct{})
 	go func() {
-		if err := copyShInput(inputCtx, os.Stdin, ts); err != nil && err != io.EOF {
-			inputErr <- err
-			ts.Close()
+		defer close(inputDone)
+		err := copyShInput(loopCtx, stdin, shSessionWriter{w: ts})
+		if err == nil || errors.Is(err, io.EOF) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrClosedPipe) {
+			return
 		}
+		inputErrCh <- err
+		_ = ts.Close()
+	}()
+
+	defer func() {
+		signal.Stop(sigCh)
+		cancelLoop()
+		_ = ts.Close()
+		<-resizeDone
+		if shInputCancellable {
+			<-inputDone
+		}
+		localTerm.Restore()
 	}()
 
 	buf := make([]byte, 4096)
 	for {
 		n, err := ts.Read(buf)
 		if n > 0 {
-			if _, werr := os.Stdout.Write(buf[:n]); werr != nil {
+			written, werr := writeAllStdout(stdout, buf[:n])
+			if written > 0 {
+				localTerm.ObserveOutput(buf[:written])
+			}
+			if werr != nil {
 				return werr
 			}
 		}
@@ -113,17 +167,47 @@ func runShInteractiveContext(ctx context.Context, opts hbb.DialOpts) error {
 			if ctx.Err() != nil {
 				return ctx.Err()
 			}
-			select {
-			case input := <-inputErr:
-				return input
-			default:
+			if sessionCtx.Err() != nil {
+				return sessionCtx.Err()
 			}
 			if err == io.EOF {
 				return nil
 			}
+			var exitErr *hbb.TerminalExitError
+			if errors.As(err, &exitErr) {
+				return err
+			}
+			select {
+			case ierr := <-inputErrCh:
+				var we shWriteError
+				if !errors.As(ierr, &we) {
+					return ierr
+				}
+				if errors.Is(err, net.ErrClosed) {
+					return we.err
+				}
+			default:
+			}
 			return err
 		}
 	}
+}
+
+func writeAllStdout(w io.Writer, p []byte) (int, error) {
+	written := 0
+	for written < len(p) {
+		n, err := w.Write(p[written:])
+		if n > 0 {
+			written += n
+		}
+		if err != nil {
+			return written, err
+		}
+		if n == 0 {
+			return written, io.ErrShortWrite
+		}
+	}
+	return written, nil
 }
 
 func runShOneShotContext(ctx context.Context, opts hbb.DialOpts, command string, timeout time.Duration, output io.Writer) error {
